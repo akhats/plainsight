@@ -60,6 +60,10 @@ function buildMenu() {
       }) }
     ] }
   ];
+  if (process.platform === 'darwin') {
+    template.unshift({ role: 'appMenu' });
+    template[1].submenu = template[1].submenu.filter(i => i.role !== 'quit');
+  }
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
@@ -138,6 +142,13 @@ ipcMain.handle('exportHtml', async (e, { html, name }) => {
     await fs.writeFile(r.filePath, html, 'utf8');
     return r.filePath;
   } catch (err) { dialog.showErrorBox('Could not export', err.message); return null; }
+});
+
+// macOS: files opened from Finder or dropped on the Dock icon
+app.on('open-file', (e, p) => {
+  e.preventDefault();
+  if (app.isReady() && !win) createWindow();
+  sendFile(p);
 });
 
 if (!app.requestSingleInstanceLock()) {

@@ -2,7 +2,7 @@
 
 A distraction-free Markdown editor with seamless live preview, in the spirit of Typora. Markdown turns into formatted text as soon as you leave a block; click any block to edit its source again.
 
-The web version is a single `index.html` file with no build step. A desktop app for Debian and Ubuntu is built from the same page in [`desktop/`](desktop).
+The web version is a single `index.html` file with no build step. Desktop apps for Linux, macOS and Windows are built from the same page in [`desktop/`](desktop).
 
 ## Features
 
@@ -42,34 +42,44 @@ python3 -m http.server
 
 To host it on **GitHub Pages**, go to the repository's *Settings → Pages*, choose *Deploy from a branch*, and pick `main` / root.
 
-## Desktop app (Debian / Ubuntu)
+## Desktop app
 
-Download the `.deb` from the [Releases](https://github.com/akhats/plainsight/releases) page and install it:
+Installers for Linux, macOS and Windows are on the [Releases](https://github.com/akhats/plainsight/releases) page:
 
-```sh
-sudo apt install ./plainsight_1.0.0_amd64.deb
-```
+| System | File |
+|---|---|
+| Debian / Ubuntu (64-bit) | `plainsight_<version>_amd64.deb` — install with `sudo apt install ./plainsight_<version>_amd64.deb` |
+| macOS, Apple silicon | `Plainsight-<version>-mac-arm64.dmg` |
+| macOS, Intel | `Plainsight-<version>-mac-x64.dmg` |
+| Windows 10 / 11 | `Plainsight-Setup-<version>.exe` |
 
 The desktop app works offline and opens and saves `.md` files on disk (File → Open, Save, Save As, Export as HTML). Notes also autosave between sessions.
 
-### Building the package
+The macOS and Windows builds are not code-signed. On macOS, right-click the app and choose **Open** the first time (or run `xattr -cr /Applications/Plainsight.app` if macOS calls it damaged). On Windows, choose **More info → Run anyway** if SmartScreen warns you.
 
-You need Node.js and npm, Python 3, `dpkg-deb`, `rsvg-convert` (package `librsvg2-bin`) and an internet connection:
+### How releases are built
+
+Every push to `main` that changes `index.html`, `desktop/` or the workflow runs [`.github/workflows/release.yml`](.github/workflows/release.yml). It builds the installers on GitHub's Linux, macOS and Windows machines and publishes them as release `v<version>`, taking the version from `desktop/package.json`. To make a new release, raise that version.
+
+### Building it yourself
+
+You need Node.js 20 and Python 3.
 
 ```sh
 cd desktop
-./build-deb.sh
+npm install
+npm start          # run the app
+npm run dist       # build an installer for the system you are on
 ```
-
-The script downloads Electron, the libraries and the fonts, turns `index.html` into an offline page with `make-page.py` (adding the file-handling code in `bridge.js`), and writes `plainsight_<version>_amd64.deb`.
 
 | File | Purpose |
 |---|---|
 | `main.js` | Electron main process: window, menus, open/save dialogs |
 | `preload.js` | Safe bridge between the page and the main process |
 | `bridge.js` | Page code for files on disk, inserted by `make-page.py` |
-| `make-page.py` | Builds the desktop page from the web `index.html` |
-| `build-deb.sh` | Builds the Debian package |
+| `make-page.py` | Builds the offline desktop page from the web `index.html` |
+| `prepare.mjs` | Assembles the app (page, libraries, fonts, icon) in `build/app` |
+| `package.json` | Dependencies and electron-builder settings for each system |
 | `icon.svg` | App icon |
 
 ## Libraries
