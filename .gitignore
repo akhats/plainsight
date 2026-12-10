@@ -1,2 +1,4 @@
-desktop/*.deb
 node_modules/
+desktop/build/
+desktop/dist/
+*.deb
