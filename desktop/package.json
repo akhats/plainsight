@@ -1,0 +1,10 @@
+{
+  "name": "plainsight",
+  "productName": "Plainsight",
+  "version": "1.0.0",
+  "description": "A distraction-free Markdown editor with seamless live preview",
+  "main": "main.js",
+  "desktopName": "plainsight.desktop",
+  "author": "Arun Khattri",
+  "license": "MIT"
+}
